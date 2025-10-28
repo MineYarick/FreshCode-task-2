@@ -79,3 +79,11 @@ button:hover {
 #output li {
   margin: 4px 0;
 }
+
+#output {
+  transition: opacyty 0.4s ease;
+}
+
+select {
+  cursor: pointer;
+}

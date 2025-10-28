@@ -4,11 +4,9 @@ enum PageColors {
   Blue = "blue",
 }
 
-// Дефолтні значення name/age
 let defaultName: string = "Гість";
 let defaultAge: number = 18;
 
-// Функція привітання
 function getGreeting(name: string, age: number, hobby: string, exp: number): string {
   let message = `Привіт, ${name}! Тобі ${age} років. Твоє хобі — ${hobby}. `;
 
@@ -23,20 +21,36 @@ function getGreeting(name: string, age: number, hobby: string, exp: number): str
   return message;
 }
 
-// Обробка подій при натисканні на кнопку
 const script = document.getElementById("script") as HTMLButtonElement;
 const outputDiv = document.getElementById("output") as HTMLDivElement;
 const colorSelect = document.getElementById("colorSelect") as HTMLSelectElement;
 
+const nameInput = document.getElementById("name") as HTMLInputElement;
+const ageInput = document.getElementById("age") as HTMLInputElement;
+const hobbyInput = document.getElementById("hobby") as HTMLInputElement;
+const expInput = document.getElementById("exp") as HTMLInputElement;
+
+// Попередній перегляд кольору
+colorSelect.addEventListener("change", () => {
+  document.body.style.transition = "background-color 0.5s ease";
+  const selectedColor = colorSelect.value as keyof typeof PageColors;
+  document.body.style.backgroundColor = PageColors[selectedColor];
+});
+
 script.addEventListener("click", () => {
-  const name = (document.getElementById("name") as HTMLInputElement).value || defaultName;
-  const age = parseInt((document.getElementById("age") as HTMLInputElement).value) || defaultAge;
-  const hobby = (document.getElementById("hobby") as HTMLInputElement).value || "невідоме хобі";
-  const exp = parseInt((document.getElementById("exp") as HTMLInputElement).value) || 0;
+  const name = nameInput.value.trim() || defaultName;
+  const age = parseInt(ageInput.value) || defaultAge;
+  const hobby = hobbyInput.value.trim() || "невідоме хобі";
+  const exp = parseInt(expInput.value) || 0;
+
+  // Валідація
+  if (age < 0 || exp < 0) {
+    outputDiv.innerHTML = "<span style='color:red;'>Вік або досвід не можуть бути від’ємними!</span>";
+    return;
+  }
 
   const text = getGreeting(name, age, hobby, exp);
 
-  // Перебір enum і вивід списку
   let colorList = "<ul>";
   for (let color in PageColors) {
     colorList += `<li>${PageColors[color as keyof typeof PageColors]}</li>`;
@@ -45,8 +59,11 @@ script.addEventListener("click", () => {
 
   // Зміна фону
   const selectedColor = colorSelect.value as keyof typeof PageColors;
+  document.body.style.transition = "background-color 0.5s ease";
   document.body.style.backgroundColor = PageColors[selectedColor];
 
-  // Вивід у div
+  // Вивід із анімацією
   outputDiv.innerHTML = text + "<br><br>Доступні кольори:" + colorList;
+  outputDiv.style.opacity = "0";
+  setTimeout(() => (outputDiv.style.opacity = "1"), 100);
 });
